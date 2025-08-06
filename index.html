@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CGPA Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+
+    /* Reset and box sizing */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 60px;
+      transition: background 0.8s ease;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #2c2c54;
+      border-radius: 20px;
+      padding: 40px 60px;
+      width: 100%;
+      max-width: 900px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 45px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      font-size: 2.5rem;
+    }
+
+    form {
+      display: flex;
+      gap: 80px;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+
+    .column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      min-width: 200px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      user-select: none;
+      display: block;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 14px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      background: #46467a;
+      color: #f0f0f0;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    input[type="number"]:focus {
+      background: #5a5aba;
+      box-shadow: 0 0 8px rgba(101, 67, 255, 0.7);
+      color: #fff;
+    }
+
+    /* Remove number input arrows for Webkit */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none;
+      margin: 0; 
+    }
+
+    button {
+      margin: 45px auto 0 auto;
+      display: block;
+      padding: 16px 70px;
+      background: linear-gradient(to right, #2575fc, #6a11cb);
+      border: none;
+      border-radius: 15px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(101, 67, 255, 0.6);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      box-shadow: 0 12px 35px rgba(101, 67, 255, 0.8);
+    }
+
+    .result {
+      margin-top: 35px;
+      text-align: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #ffe600;
+      letter-spacing: 1.5px;
+      user-select: none;
+      min-height: 40px;
+    }
+
+    .footer {
+      margin-top: 50px;
+      font-size: 1rem;
+      text-align: center;
+      color: #bbb;
+      user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 30px 20px;
+      }
+      .container {
+        padding: 30px 30px;
+      }
+      form {
+        flex-direction: column;
+        gap: 40px;
+      }
+      .column {
+        min-width: auto;
+      }
+      button {
+        padding: 16px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CGPA Calculator</h1>
+    <form id="cgpaForm" novalidate>
+      <div class="column">
+        <label for="sGrade">Number of S Grades (10 points):</label>
+        <input type="number" id="sGrade" name="sGrade" min="0" value="0" />
+
+        <label for="aGrade">Number of A Grades (9 points):</label>
+        <input type="number" id="aGrade" name="aGrade" min="0" value="0" />
+
+        <label for="bGrade">Number of B Grades (8 points):</label>
+        <input type="number" id="bGrade" name="bGrade" min="0" value="0" />
+      </div>
+
+      <div class="column">
+        <label for="cGrade">Number of C Grades (7 points):</label>
+        <input type="number" id="cGrade" name="cGrade" min="0" value="0" />
+
+        <label for="dGrade">Number of D Grades (6 points):</label>
+        <input type="number" id="dGrade" name="dGrade" min="0" value="0" />
+
+        <label for="eGrade">Number of E Grades (5 points):</label>
+        <input type="number" id="eGrade" name="eGrade" min="0" value="0" />
+      </div>
+
+      <button type="submit">Calculate CGPA</button>
+    </form>
+
+    <div class="result" id="result"></div>
+    <div class="footer">Powered by Perplexity AI</div>
+  </div>
+
+  <script>
+    const form = document.getElementById('cgpaForm');
+    const resultDiv = document.getElementById('result');
+    const body = document.body;
+
+    function setBackgroundColor(cgpa) {
+      if (cgpa >= 9) {
+        // Green
+        body.style.background = 'linear-gradient(135deg, #56ab2f, #a8e063)';
+      } else if (cgpa > 8) {
+        // Blue
+        body.style.background = 'linear-gradient(135deg, #36d1dc, #5b86e5)';
+      } else if (cgpa > 7) {
+        // Orange
+        body.style.background = 'linear-gradient(135deg, #f7971e, #ffd200)';
+      } else if (cgpa > 6) {
+        // Light Red
+        body.style.background = 'linear-gradient(135deg, #fd746c, #ff9068)';
+      } else if (cgpa > 5) {
+        // Deep Red
+        body.style.background = 'linear-gradient(135deg, #cb2d3e, #ef473a)';
+      } else {
+        // Default purple-blue gradient if CGPA ≤ 5 or no input
+        body.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+      }
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const s = parseInt(document.getElementById('sGrade').value) || 0;
+      const a = parseInt(document.getElementById('aGrade').value) || 0;
+      const b = parseInt(document.getElementById('bGrade').value) || 0;
+      const c = parseInt(document.getElementById('cGrade').value) || 0;
+      const d = parseInt(document.getElementById('dGrade').value) || 0;
+      const eGrade = parseInt(document.getElementById('eGrade').value) || 0;
+
+      const totalGrades = s + a + b + c + d + eGrade;
+
+      if (totalGrades === 0) {
+        resultDiv.style.color = '#ff4c4c';
+        resultDiv.textContent = 'Please enter at least one grade.';
+        setBackgroundColor(0); // reset color
+        return;
+      }
+
+      const cgpa = ((s * 10) + (a * 9) + (b * 8) + (c * 7) + (d * 6) + (eGrade * 5)) / totalGrades;
+      const formattedCGPA = cgpa.toFixed(2);
+
+      resultDiv.style.color = '#ffe600';
+      resultDiv.textContent = `Your calculated CGPA is: ${formattedCGPA}`;
+
+      setBackgroundColor(cgpa);
+    });
+  </script>
+</body>
+</html>
