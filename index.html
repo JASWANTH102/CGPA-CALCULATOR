@@ -7,10 +7,7 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
 
-    /* Reset and box sizing */
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       font-family: 'Montserrat', sans-serif;
@@ -68,7 +65,7 @@
 
     input[type="number"] {
       width: 100%;
-      padding: 14px 14px;
+      padding: 14px;
       font-size: 1.1rem;
       border-radius: 10px;
       border: none;
@@ -85,7 +82,6 @@
       color: #fff;
     }
 
-    /* Remove number input arrows for Webkit */
     input[type=number]::-webkit-inner-spin-button, 
     input[type=number]::-webkit-outer-spin-button { 
       -webkit-appearance: none;
@@ -124,6 +120,15 @@
       min-height: 40px;
     }
 
+    .suggestion {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #f0f0f0;
+      font-weight: 600;
+      min-height: 40px;
+    }
+
     .footer {
       margin-top: 50px;
       font-size: 1rem;
@@ -133,22 +138,11 @@
     }
 
     @media (max-width: 720px) {
-      body {
-        padding: 30px 20px;
-      }
-      .container {
-        padding: 30px 30px;
-      }
-      form {
-        flex-direction: column;
-        gap: 40px;
-      }
-      .column {
-        min-width: auto;
-      }
-      button {
-        padding: 16px 40px;
-      }
+      body { padding: 30px 20px; }
+      .container { padding: 30px; }
+      form { flex-direction: column; gap: 40px; }
+      .column { min-width: auto; }
+      button { padding: 16px 40px; }
     }
   </style>
 </head>
@@ -182,65 +176,76 @@
     </form>
 
     <div class="result" id="result"></div>
-    <div class="footer">Powered by JASWANTH KUMAR REDDY</div>
+    <div class="suggestion" id="suggestion"></div>
+    <div class="footer">Powered by Perplexity AI</div>
   </div>
 
-  <script>
-    const form = document.getElementById('cgpaForm');
-    const resultDiv = document.getElementById('result');
-    const body = document.body;
+<script>
+  const form = document.getElementById('cgpaForm');
+  const resultDiv = document.getElementById('result');
+  const suggestionDiv = document.getElementById('suggestion');
+  const body = document.body;
 
-    function setBackgroundColor(cgpa) {
-      if (cgpa >= 9) {
-        // Green
-        body.style.background = 'linear-gradient(135deg, #56ab2f, #a8e063)';
-      } else if (cgpa > 8) {
-        // Blue
-        body.style.background = 'linear-gradient(135deg, #36d1dc, #5b86e5)';
-      } else if (cgpa > 7) {
-        // Orange
-        body.style.background = 'linear-gradient(135deg, #f7971e, #ffd200)';
-      } else if (cgpa > 6) {
-        // Light Red
-        body.style.background = 'linear-gradient(135deg, #fd746c, #ff9068)';
-      } else if (cgpa > 5) {
-        // Deep Red
-        body.style.background = 'linear-gradient(135deg, #cb2d3e, #ef473a)';
-      } else {
-        // Default purple-blue gradient if CGPA ≤ 5 or no input
-        body.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+  const cgpaSuggestions = [
+    { min: 5.0, max: 5.5, text: "Your CGPA is below average. Focus on understanding basic concepts and seek help if needed." },
+    { min: 5.5, max: 6.0, text: "You’re making progress. Review notes, work on weak subjects, and persist." },
+    { min: 6.0, max: 6.5, text: "Good effort! Identify weak areas and improve them. Revise consistently." },
+    { min: 6.5, max: 7.0, text: "Above average! Work on time management and active learning techniques." },
+    { min: 7.0, max: 7.5, text: "You’re doing well! Practice more advanced problems and aim higher." },
+    { min: 7.5, max: 8.0, text: "Nice job! Get feedback, work on mistakes, and refine your exam strategy." },
+    { min: 8.0, max: 8.5, text: "Strong CGPA! Deepen conceptual knowledge and join projects." },
+    { min: 8.5, max: 9.0, text: "Great work! Challenge yourself with competitions and mentor peers." },
+    { min: 9.0, max: 9.5, text: "Excellent! Pursue advanced interests, scholarships, and share your methods." },
+    { min: 9.5, max: 10.0, text: "Outstanding! Aim for recognition and help others grow with you." }
+  ];
+
+  function setBackgroundColor(cgpa) {
+    if (cgpa >= 9) body.style.background = 'linear-gradient(135deg, #56ab2f, #a8e063)';
+    else if (cgpa > 8) body.style.background = 'linear-gradient(135deg, #36d1dc, #5b86e5)';
+    else if (cgpa > 7) body.style.background = 'linear-gradient(135deg, #f7971e, #ffd200)';
+    else if (cgpa > 6) body.style.background = 'linear-gradient(135deg, #fd746c, #ff9068)';
+    else if (cgpa > 5) body.style.background = 'linear-gradient(135deg, #cb2d3e, #ef473a)';
+    else body.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+  }
+
+  function getSuggestion(cgpa) {
+    for (let suggestion of cgpaSuggestions) {
+      if (cgpa >= suggestion.min && cgpa < suggestion.max) {
+        return suggestion.text;
       }
     }
+    return "";
+  }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
 
-      const s = parseInt(document.getElementById('sGrade').value) || 0;
-      const a = parseInt(document.getElementById('aGrade').value) || 0;
-      const b = parseInt(document.getElementById('bGrade').value) || 0;
-      const c = parseInt(document.getElementById('cGrade').value) || 0;
-      const d = parseInt(document.getElementById('dGrade').value) || 0;
-      const eGrade = parseInt(document.getElementById('eGrade').value) || 0;
+    const s = parseInt(document.getElementById('sGrade').value) || 0;
+    const a = parseInt(document.getElementById('aGrade').value) || 0;
+    const b = parseInt(document.getElementById('bGrade').value) || 0;
+    const c = parseInt(document.getElementById('cGrade').value) || 0;
+    const d = parseInt(document.getElementById('dGrade').value) || 0;
+    const eGrade = parseInt(document.getElementById('eGrade').value) || 0;
 
-      const totalGrades = s + a + b + c + d + eGrade;
+    const totalGrades = s + a + b + c + d + eGrade;
 
-      if (totalGrades === 0) {
-        resultDiv.style.color = '#ff4c4c';
-        resultDiv.textContent = 'Please enter at least one grade.';
-        setBackgroundColor(0); // reset color
-        return;
-      }
+    if (totalGrades === 0) {
+      resultDiv.style.color = '#ff4c4c';
+      resultDiv.textContent = 'Please enter at least one grade.';
+      suggestionDiv.textContent = "";
+      setBackgroundColor(0);
+      return;
+    }
 
-      const cgpa = ((s * 10) + (a * 9) + (b * 8) + (c * 7) + (d * 6) + (eGrade * 5)) / totalGrades;
-      const formattedCGPA = cgpa.toFixed(2);
+    const cgpa = ((s * 10) + (a * 9) + (b * 8) + (c * 7) + (d * 6) + (eGrade * 5)) / totalGrades;
+    const formattedCGPA = cgpa.toFixed(2);
 
-      resultDiv.style.color = '#ffe600';
-      resultDiv.textContent = `Your calculated CGPA is: ${formattedCGPA}`;
+    resultDiv.style.color = '#ffe600';
+    resultDiv.textContent = `Your calculated CGPA is: ${formattedCGPA}`;
 
-      setBackgroundColor(cgpa);
-    });
-  </script>
+    setBackgroundColor(cgpa);
+    suggestionDiv.textContent = getSuggestion(cgpa);
+  });
+</script>
 </body>
 </html>
-
-
